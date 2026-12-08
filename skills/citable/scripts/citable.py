@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 HOMEPAGE = "https://github.com/aijacob/citable"
 TOOL_UA = "Mozilla/5.0 (compatible; citable/%s; +%s)" % (VERSION, HOMEPAGE)
 BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "

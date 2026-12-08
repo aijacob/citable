@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 (2026-12-08)
+
+- Minimum Python is now 3.10, tested on Ubuntu, Windows and macOS (GitHub's current Ubuntu runner no longer ships 3.8 or 3.9)
+- GitHub Action and CI moved to Node 24 action versions (`actions/setup-python@v6`, `actions/checkout@v5`)
+- Brand detection skips generic titles such as "Home" or "Loading..."
+- README screenshots, CI badge pinned to `main`
+
 ## 1.0.0 (2026-12-08)
 
 First public release.

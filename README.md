@@ -5,7 +5,7 @@
   <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-f4f1ea?style=flat-square">
   <img alt="zero dependencies" src="https://img.shields.io/badge/dependencies-0-ff7a1a?style=flat-square">
   <img alt="Agent Skill" src="https://img.shields.io/badge/Agent%20Skill-Claude%20Code%20%7C%20claude.ai-ff7a1a?style=flat-square">
-  <a href="https://github.com/aijacob/citable/actions"><img alt="ci" src="https://img.shields.io/github/actions/workflow/status/aijacob/citable/ci.yml?style=flat-square&label=ci"></a>
+  <a href="https://github.com/aijacob/citable/actions"><img alt="ci" src="https://img.shields.io/github/actions/workflow/status/aijacob/citable/ci.yml?branch=main&style=flat-square&label=ci"></a>
 </p>
 
 # citable
@@ -92,7 +92,7 @@ On Windows, use `py` instead of `python3`.
 
 ```yaml
 - run: npm run build
-- uses: aijacob/citable@v1.0.0
+- uses: aijacob/citable@v1.0.1
   with:
     target: dist
     base-url: https://yoursite.com

@@ -10,7 +10,7 @@
       "name": "citable",
       "source": "./",
       "description": "GEO audit for AI answer engines: AI crawler access, JS-only pages, CDN bot blocking, schema, answer-first structure and citable facts, with fixes.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "marketing",
       "keywords": ["geo", "aeo", "ai-search", "seo", "llms-txt"]
     }
