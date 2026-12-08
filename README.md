@@ -92,7 +92,7 @@ On Windows, use `py` instead of `python3`.
 
 ```yaml
 - run: npm run build
-- uses: aijacob/citable@v1
+- uses: aijacob/citable@v1.0.0
   with:
     target: dist
     base-url: https://yoursite.com
