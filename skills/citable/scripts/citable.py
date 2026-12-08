@@ -6,7 +6,7 @@ citable checks whether AI answer engines (ChatGPT search, Perplexity, Claude,
 Gemini, Google AI Overviews, Microsoft Copilot) can crawl, understand and cite
 a website, then tells you exactly what to fix.
 
-Zero dependencies. Python 3.8+. Works on a live URL, a built site folder
+Zero dependencies. Python 3.10+. Works on a live URL, a built site folder
 (dist/, out/, public/, _site/) or a single HTML file.
 
   python citable.py audit https://example.com

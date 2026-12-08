@@ -33,7 +33,7 @@ Find the target. In order of preference:
 3. A single HTML file.
 
 ```bash
-# Python 3.8+, no installs. On Windows use `py` instead of `python3`.
+# Python 3.10+, no installs. On Windows use `py` instead of `python3`.
 python3 scripts/citable.py audit <url-or-folder> --format json --out citable.json
 python3 scripts/citable.py audit <url-or-folder>                       # human-readable
 python3 scripts/citable.py audit ./dist --base-url https://example.com # folder with its public origin

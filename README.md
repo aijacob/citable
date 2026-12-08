@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-f4f1ea?style=flat-square"></a>
-  <img alt="Python 3.8+" src="https://img.shields.io/badge/python-3.8%2B-f4f1ea?style=flat-square">
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-f4f1ea?style=flat-square">
   <img alt="zero dependencies" src="https://img.shields.io/badge/dependencies-0-ff7a1a?style=flat-square">
   <img alt="Agent Skill" src="https://img.shields.io/badge/Agent%20Skill-Claude%20Code%20%7C%20claude.ai-ff7a1a?style=flat-square">
   <a href="https://github.com/aijacob/citable/actions"><img alt="ci" src="https://img.shields.io/github/actions/workflow/status/aijacob/citable/ci.yml?style=flat-square&label=ci"></a>
@@ -71,7 +71,7 @@ Copy `skills/citable/` into your agent's skills folder (for Claude Code: `~/.cla
 
 ### CLI only
 
-No install. Python 3.8+ on macOS, Linux or Windows.
+No install. Python 3.10+ on macOS, Linux or Windows.
 
 ```bash
 curl -O https://raw.githubusercontent.com/aijacob/citable/main/skills/citable/scripts/citable.py
