@@ -1,0 +1,18 @@
+{
+  "name": "citable",
+  "description": "citable: make your site the source AI answers cite",
+  "owner": {
+    "name": "Athul Iyju Jacob",
+    "url": "https://athuliyjujacob.com"
+  },
+  "plugins": [
+    {
+      "name": "citable",
+      "source": "./",
+      "description": "GEO audit for AI answer engines: AI crawler access, JS-only pages, CDN bot blocking, schema, answer-first structure and citable facts, with fixes.",
+      "version": "1.0.0",
+      "category": "marketing",
+      "keywords": ["geo", "aeo", "ai-search", "seo", "llms-txt"]
+    }
+  ]
+}

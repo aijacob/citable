@@ -1,0 +1,60 @@
+name: "citable GEO audit"
+description: "Fail the build when AI answer engines (ChatGPT, Perplexity, Claude, Gemini, AI Overviews) can't crawl, read or cite your site."
+author: "Athul Iyju Jacob"
+branding:
+  icon: "search"
+  color: "orange"
+inputs:
+  target:
+    description: "Built site folder (dist, out, public, _site) or a URL"
+    required: true
+    default: "dist"
+  base-url:
+    description: "Public origin of the site, e.g. https://example.com (folder targets)"
+    required: false
+    default: ""
+  fail-under:
+    description: "Fail when the score is below this (0 disables)"
+    required: false
+    default: "70"
+  max-pages:
+    description: "Maximum pages to scan"
+    required: false
+    default: "200"
+outputs:
+  score:
+    description: "citable score, 0 to 100"
+    value: ${{ steps.audit.outputs.score }}
+  grade:
+    description: "Letter grade A to F"
+    value: ${{ steps.audit.outputs.grade }}
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - id: audit
+      shell: bash
+      env:
+        CITABLE_TARGET: ${{ inputs.target }}
+        CITABLE_BASE_URL: ${{ inputs.base-url }}
+        CITABLE_FAIL_UNDER: ${{ inputs.fail-under }}
+        CITABLE_MAX_PAGES: ${{ inputs.max-pages }}
+      run: |
+        set +e
+        SCRIPT="${{ github.action_path }}/skills/citable/scripts/citable.py"
+        ARGS=(audit "$CITABLE_TARGET" --max-pages "$CITABLE_MAX_PAGES")
+        if [ -n "$CITABLE_BASE_URL" ]; then ARGS+=(--base-url "$CITABLE_BASE_URL"); fi
+        python "$SCRIPT" "${ARGS[@]}" --format md --out citable-report.md
+        python "$SCRIPT" "${ARGS[@]}" --format json --out citable-report.json
+        cat citable-report.md >> "$GITHUB_STEP_SUMMARY"
+        SCORE=$(python -c "import json;print(json.load(open('citable-report.json'))['summary']['score'])")
+        GRADE=$(python -c "import json;print(json.load(open('citable-report.json'))['summary']['grade'])")
+        echo "score=$SCORE" >> "$GITHUB_OUTPUT"
+        echo "grade=$GRADE" >> "$GITHUB_OUTPUT"
+        echo "citable score: $SCORE/100 ($GRADE)"
+        if [ "$CITABLE_FAIL_UNDER" -gt 0 ] && [ "$SCORE" -lt "$CITABLE_FAIL_UNDER" ]; then
+          echo "::error title=citable::Score $SCORE is below fail-under $CITABLE_FAIL_UNDER. See the job summary for fixes."
+          exit 1
+        fi

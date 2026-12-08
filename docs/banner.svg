@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="citable: make your site the source AI answers cite">
+  <rect width="1280" height="420" fill="#0f1115"/>
+  <g fill="none" stroke="#1d212a" stroke-width="1">
+    <path d="M0 105H1280M0 210H1280M0 315H1280"/>
+    <path d="M160 0V420M320 0V420M480 0V420M640 0V420M800 0V420M960 0V420M1120 0V420"/>
+  </g>
+  <text x="80" y="176" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="92" font-weight="700" fill="#f4f1ea" letter-spacing="-2">citable<tspan fill="#ff7a1a">[1]</tspan></text>
+  <text x="84" y="232" font-family="ui-sans-serif,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="28" fill="#b9b4a9">Make your site the source AI answers cite.</text>
+  <text x="84" y="290" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="18" fill="#7d8494">GEO audit skill  ·  zero-dependency CLI  ·  GitHub Action</text>
+  <g transform="translate(760 70)">
+    <rect width="440" height="280" rx="14" fill="#171a21" stroke="#2a2f3a"/>
+    <circle cx="28" cy="30" r="6" fill="#2a2f3a"/><circle cx="48" cy="30" r="6" fill="#2a2f3a"/><circle cx="68" cy="30" r="6" fill="#2a2f3a"/>
+    <text x="28" y="78" font-family="ui-sans-serif,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" fill="#7d8494">How long does solar take to pay back?</text>
+    <rect x="28" y="98" width="384" height="10" rx="5" fill="#2a2f3a"/>
+    <rect x="28" y="120" width="340" height="10" rx="5" fill="#2a2f3a"/>
+    <rect x="28" y="142" width="360" height="10" rx="5" fill="#2a2f3a"/>
+    <rect x="28" y="164" width="220" height="10" rx="5" fill="#2a2f3a"/>
+    <rect x="256" y="160" width="34" height="18" rx="9" fill="#ff7a1a"/>
+    <text x="273" y="173" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="#0f1115">1</text>
+    <line x1="28" y1="202" x2="412" y2="202" stroke="#2a2f3a"/>
+    <rect x="28" y="220" width="22" height="22" rx="6" fill="#ff7a1a"/>
+    <text x="39" y="236" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="#0f1115">1</text>
+    <text x="62" y="236" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" fill="#f4f1ea">yoursite.com/guides/payback</text>
+    <text x="380" y="236" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" fill="#5fd38d">A</text>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+citable-report.*
+citable.json
+.DS_Store
+dist/
+*.skill
+*.zip

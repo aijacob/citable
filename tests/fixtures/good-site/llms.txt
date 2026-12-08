@@ -1,0 +1,8 @@
+# Northwind Solar
+
+> Northwind Solar is a residential solar installer in Dubai that designs, installs and maintains rooftop systems for villas.
+
+## Guides
+
+- [How long does solar take to pay back in Dubai?](https://northwind.example/blog/solar-payback/): payback periods by system size
+- [How to size a solar inverter](https://northwind.example/guides/inverter-sizing/): sizing rules with worked examples

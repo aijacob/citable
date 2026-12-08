@@ -1,0 +1,13 @@
+{
+  "name": "citable",
+  "version": "1.0.0",
+  "description": "GEO audit for AI answer engines. Checks whether ChatGPT search, Perplexity, Claude, Gemini, Google AI Overviews and Copilot can crawl, understand and cite your site, then writes the fixes.",
+  "author": {
+    "name": "Athul Iyju Jacob",
+    "url": "https://athuliyjujacob.com"
+  },
+  "homepage": "https://github.com/aijacob/citable",
+  "repository": "https://github.com/aijacob/citable",
+  "license": "MIT",
+  "keywords": ["geo", "aeo", "llm-seo", "ai-search", "seo", "llms-txt", "robots-txt", "schema-org", "audit"]
+}

@@ -1,0 +1,152 @@
+"""Tests for citable. Run: python -m unittest discover -s tests -v"""
+import json
+import os
+import subprocess
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCRIPT = os.path.join(HERE, "..", "skills", "citable", "scripts", "citable.py")
+FIX = os.path.join(HERE, "fixtures")
+sys.path.insert(0, os.path.dirname(SCRIPT))
+
+import citable  # noqa: E402
+
+
+def ids(result):
+    return {f["id"] for f in result["findings"]}
+
+
+class RobotsTests(unittest.TestCase):
+    def test_specific_group_overrides_star(self):
+        r = citable.Robots("User-agent: *\nDisallow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n")
+        self.assertTrue(r.allowed("OAI-SearchBot"))
+        self.assertFalse(r.allowed("PerplexityBot"))
+
+    def test_grouped_agents_share_rules(self):
+        r = citable.Robots("User-agent: GPTBot\nUser-agent: CCBot\nDisallow: /\n")
+        self.assertFalse(r.allowed("GPTBot"))
+        self.assertFalse(r.allowed("CCBot"))
+        self.assertTrue(r.allowed("OAI-SearchBot"))
+
+    def test_exact_token_not_substring(self):
+        # A rule for Applebot must not capture Applebot-Extended (and vice versa).
+        r = citable.Robots("User-agent: Applebot-Extended\nDisallow: /\n")
+        self.assertTrue(r.allowed("Applebot"))
+        self.assertFalse(r.allowed("Applebot-Extended"))
+
+    def test_longest_match_and_allow_tie(self):
+        r = citable.Robots("User-agent: *\nDisallow: /docs/\nAllow: /docs/public/\n")
+        self.assertFalse(r.allowed("X", "/docs/private"))
+        self.assertTrue(r.allowed("X", "/docs/public/page"))
+        r2 = citable.Robots("User-agent: *\nDisallow: /a\nAllow: /a\n")
+        self.assertTrue(r2.allowed("X", "/a"))
+
+    def test_wildcards(self):
+        r = citable.Robots("User-agent: *\nDisallow: /*.pdf$\n")
+        self.assertFalse(r.allowed("X", "/files/report.pdf"))
+        self.assertTrue(r.allowed("X", "/files/report.pdf?x=1"))
+
+    def test_empty_disallow_allows_all(self):
+        r = citable.Robots("User-agent: *\nDisallow:\n")
+        self.assertTrue(r.allowed("X", "/"))
+
+    def test_missing_robots_allows(self):
+        self.assertTrue(citable.Robots(None).allowed("GPTBot"))
+
+    def test_sitemap_and_comments(self):
+        r = citable.Robots("# hi\nUser-agent: * # all\nDisallow: /x # private\nSitemap: https://e.com/s.xml\n")
+        self.assertEqual(r.sitemaps, ["https://e.com/s.xml"])
+        self.assertFalse(r.allowed("X", "/x"))
+
+
+class ParserTests(unittest.TestCase):
+    def test_extracts_structure(self):
+        html = ("<html lang=en><head><title>T | B</title><meta name=description content=d>"
+                "<script type='application/ld+json'>{\"@type\":\"Organization\",\"name\":\"B\"}</script>"
+                "<script>var x='<p>not text</p>'</script></head><body><h1>Hello</h1><p>One two three"
+                "<h2>Next?</h2><p>Para</p><img src=a><img src=b alt=''></body></html>")
+        p = citable.parse_page("/", html)
+        self.assertEqual(p.title, "T | B")
+        self.assertEqual(p.lang, "en")
+        self.assertEqual([h for h in p.headings], [(1, "Hello"), (2, "Next?")])
+        self.assertIn(("p", "One two three"), p.blocks)
+        self.assertNotIn("not text", p.text)
+        self.assertIn("organization", p.types)
+        self.assertEqual(p.images_no_alt, 1)
+
+    def test_invalid_jsonld_counted(self):
+        p = citable.parse_page("/", "<script type='application/ld+json'>{bad json</script>")
+        self.assertEqual(p.jsonld_errors, 1)
+
+
+class FixtureTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.bad, _ = citable.audit(os.path.join(FIX, "bad-site"))
+        cls.good, _ = citable.audit(os.path.join(FIX, "good-site"), base_url="https://northwind.example")
+
+    def test_bad_site_is_gated(self):
+        s = self.bad["summary"]
+        self.assertLessEqual(s["score"], citable.GATE_CAP)
+        self.assertEqual(s["grade"], "F")
+        self.assertIn("ACC001", s["capped_by"])
+        self.assertIn("ACC004", s["capped_by"])
+
+    def test_bad_site_findings(self):
+        expected = {"ACC001", "ACC003", "ACC004", "ACC005", "ACC007", "ENT001", "STR003", "CON002",
+                    "STR001", "STR002", "ENT006", "ENT007"}
+        self.assertTrue(expected <= ids(self.bad), expected - ids(self.bad))
+
+    def test_blocked_bots_reported(self):
+        blocked = {b["token"] for b in self.bad["bots"] if not b["allowed"]}
+        self.assertEqual(blocked, {"OAI-SearchBot", "PerplexityBot", "GPTBot"})
+
+    def test_good_site_scores_high(self):
+        self.assertGreaterEqual(self.good["summary"]["score"], 90)
+        self.assertIsNone(self.good["summary"]["capped_by"])
+        self.assertEqual(self.good["brand"], "Northwind Solar")
+
+    def test_training_block_is_info_only(self):
+        f = [x for x in self.good["findings"] if x["id"] == "ACC003"]
+        self.assertEqual(len(f), 1)
+        self.assertEqual(f[0]["severity"], "info")
+
+    def test_good_site_has_no_scored_findings(self):
+        scored = [f["id"] for f in self.good["findings"] if f["severity"] != "info"]
+        self.assertEqual(scored, [])
+
+
+class CliTests(unittest.TestCase):
+    def run_cli(self, *args):
+        return subprocess.run([sys.executable, SCRIPT] + list(args), capture_output=True, text=True)
+
+    def test_json_output(self):
+        r = self.run_cli("audit", os.path.join(FIX, "good-site"), "--format", "json")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        data = json.loads(r.stdout)
+        self.assertEqual(data["tool"], "citable")
+
+    def test_fail_under(self):
+        r = self.run_cli(os.path.join(FIX, "bad-site"), "--fail-under", "70")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("citable score", r.stderr)
+
+    def test_llms(self):
+        r = self.run_cli("llms", os.path.join(FIX, "good-site"), "--base-url", "https://northwind.example")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(r.stdout.startswith("# Northwind Solar"))
+        self.assertIn("](https://northwind.example/blog/solar-payback/)", r.stdout)
+
+    def test_markdown(self):
+        r = self.run_cli("audit", os.path.join(FIX, "bad-site"), "--format", "md")
+        self.assertIn("**Score:", r.stdout)
+        self.assertIn("| OAI-SearchBot | OpenAI | search | **blocked** |", r.stdout)
+
+    def test_bots(self):
+        r = self.run_cli("bots")
+        self.assertIn("Claude-SearchBot", r.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
