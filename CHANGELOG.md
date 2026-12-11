@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 (2026-12-11)
+
+- Fix: a live-site audit no longer scans the homepage twice. A start URL without a trailing slash, ending in `/index.html`, or reached through a redirect was counted as a separate page, which inflated the page count and raised a false STR008 (duplicate titles).
+- Fix: sites that redirect `http` to `https` or the bare domain to `www` are now crawled in full; their sitemap URLs were previously filtered out, leaving only the homepage.
+- `&amp;` in sitemap URLs is decoded before fetching.
+
 ## 1.0.1 (2026-12-08)
 
 - Minimum Python is now 3.10, tested on Ubuntu, Windows and macOS (GitHub's current Ubuntu runner no longer ships 3.8 or 3.9)

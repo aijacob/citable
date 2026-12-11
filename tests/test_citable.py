@@ -148,5 +148,94 @@ class CliTests(unittest.TestCase):
         self.assertIn("Claude-SearchBot", r.stdout)
 
 
+class UrlKeyTests(unittest.TestCase):
+    def test_homepage_spellings_match(self):
+        keys = {citable._url_key(u) for u in (
+            "https://example.com", "https://example.com/", "https://example.com/index.html",
+            "http://example.com/", "https://WWW.Example.com/#top", "https://example.com:443/",
+            "https://example.com/index.php",
+        )}
+        self.assertEqual(len(keys), 1, keys)
+
+    def test_distinct_pages_stay_distinct(self):
+        self.assertNotEqual(citable._url_key("https://example.com/"), citable._url_key("https://example.com/about"))
+        self.assertNotEqual(citable._url_key("https://example.com/?page=2"), citable._url_key("https://example.com/"))
+        self.assertNotEqual(citable._url_key("https://example.com:8080/"), citable._url_key("https://example.com/"))
+        self.assertEqual(citable._url_key("https://example.com/about/"), citable._url_key("https://example.com/about"))
+
+    def test_same_site(self):
+        self.assertTrue(citable._same_site("https://www.example.com/x", "example.com"))
+        self.assertTrue(citable._same_site("http://example.com/x", "example.com"))
+        self.assertFalse(citable._same_site("https://other.com/x", "example.com"))
+        self.assertFalse(citable._same_site("mailto:hi@example.com", "example.com"))
+
+
+class LiveCrawlTests(unittest.TestCase):
+    """Crawls the good fixture over HTTP to check every page is scanned exactly once."""
+
+    @classmethod
+    def setUpClass(cls):
+        import http.server
+        import shutil
+        import tempfile
+        import threading
+
+        os.environ["no_proxy"] = os.environ["NO_PROXY"] = "127.0.0.1,localhost"
+        cls.tmp = tempfile.mkdtemp()
+        shutil.copytree(os.path.join(FIX, "good-site"), cls.tmp, dirs_exist_ok=True)
+
+        root = cls.tmp
+
+        class Handler(http.server.SimpleHTTPRequestHandler):
+            def __init__(self, *a, **kw):
+                super().__init__(*a, directory=root, **kw)
+
+            def do_GET(self):
+                if self.path == "/start":  # a redirect to the homepage
+                    self.send_response(301)
+                    self.send_header("Location", "/")
+                    self.end_headers()
+                    return
+                super().do_GET()
+
+            def log_message(self, *a):
+                pass
+
+        cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        cls.base = "http://127.0.0.1:%d" % cls.server.server_address[1]
+        sitemap = os.path.join(cls.tmp, "sitemap.xml")
+        with open(sitemap, encoding="utf-8") as fh:
+            text = fh.read().replace("https://northwind.example", cls.base)
+        with open(sitemap, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        import shutil
+
+        cls.server.shutdown()
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def check(self, start):
+        result, _ = citable.audit(start, max_pages=25)
+        urls = [p["url"] for p in result["pages"]]
+        self.assertEqual(result["pages_scanned"], 3, urls)
+        self.assertEqual(len({citable._url_key(u) for u in urls}), 3, urls)
+        self.assertNotIn("STR008", {f["id"] for f in result["findings"]})
+
+    def test_start_without_trailing_slash(self):
+        self.check(self.base)
+
+    def test_start_with_trailing_slash(self):
+        self.check(self.base + "/")
+
+    def test_start_with_index_file(self):
+        self.check(self.base + "/index.html")
+
+    def test_start_through_redirect(self):
+        self.check(self.base + "/start")
+
+
 if __name__ == "__main__":
     unittest.main()

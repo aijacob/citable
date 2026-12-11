@@ -4,7 +4,7 @@ description: Audit and fix a website so AI answer engines (ChatGPT search, Perpl
 license: MIT
 metadata:
   author: Athul Iyju Jacob
-  version: 1.0.1
+  version: 1.0.2
   homepage: https://github.com/aijacob/citable
 ---
 

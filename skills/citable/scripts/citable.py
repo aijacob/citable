@@ -27,9 +27,10 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from html import unescape as html_unescape
 from html.parser import HTMLParser
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 HOMEPAGE = "https://github.com/aijacob/citable"
 TOOL_UA = "Mozilla/5.0 (compatible; citable/%s; +%s)" % (VERSION, HOMEPAGE)
 BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -612,6 +613,40 @@ def _origin(url):
     return "%s://%s" % (u.scheme, u.netloc)
 
 
+_INDEX_FILE = re.compile(r"/(?:index|default)\.(?:html?|php|aspx?)$", re.I)
+_DEFAULT_PORTS = {"http": 80, "https": 443}
+
+
+def _site_host(url):
+    """Host used to decide whether a URL belongs to the audited site: lowercased, without a leading www."""
+    host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    return host[4:] if host.startswith("www.") else host
+
+
+def _url_key(url):
+    """One key per page, so the same page reached by different spellings is fetched once.
+
+    Ignores the fragment, http vs https, letter case in the host, a leading www, default ports,
+    a trailing slash, and an index file (/, /index.html and an empty path are the same page).
+    """
+    u = urllib.parse.urlsplit(url.strip())
+    try:
+        port = u.port
+    except ValueError:
+        port = None
+    netloc = _site_host(url)
+    if port and port != _DEFAULT_PORTS.get(u.scheme.lower()):
+        netloc += ":%d" % port
+    path = _INDEX_FILE.sub("/", u.path or "/")
+    if len(path) > 1:
+        path = path.rstrip("/") or "/"
+    return (netloc, path, u.query)
+
+
+def _same_site(url, host):
+    return urllib.parse.urlsplit(url).scheme.lower() in ("http", "https") and _site_host(url) == host
+
+
 def load_dir(root, base_url="", max_pages=200):
     src = Source()
     src.kind, src.label, src.base_url = "dir", root, base_url.rstrip("/")
@@ -662,18 +697,18 @@ def load_file(path, base_url=""):
     return src
 
 
-def _sitemap_urls(text, origin, depth=0, limit=500):
-    urls = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", text or "", re.I)
+def _sitemap_urls(text, host, depth=0, limit=500):
+    urls = [html_unescape(u) for u in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", text or "", re.I)]
     if "<sitemapindex" in (text or "").lower() and depth < 2:
         nested = []
         for sm in urls[:5]:
             r = fetch(sm)
             if r.status == 200:
-                nested.extend(_sitemap_urls(r.body, origin, depth + 1, limit))
+                nested.extend(_sitemap_urls(r.body, host, depth + 1, limit))
             if len(nested) >= limit:
                 break
         return nested[:limit]
-    return [u for u in urls if u.startswith(origin)][:limit]
+    return [u for u in urls if _same_site(u, host)][:limit]
 
 
 def load_url(url, max_pages=25, probe=False):
@@ -695,36 +730,52 @@ def load_url(url, max_pages=25, probe=False):
             sitemap_text = r.body
             src.root_files["sitemap.xml"] = r.body
             break
+    host = _site_host(url)
     queue = [url]
+    pending_sitemap = None
     if sitemap_text:
-        listed = _sitemap_urls(sitemap_text, origin)
-        if listed:
-            queue += listed
-        else:
-            src.notes.append("sitemap.xml lists no URLs on %s; crawled links instead." % origin)
-            sitemap_text = None
-    seen, src.pages = set(), []
+        pending_sitemap = sitemap_text
+    tried, scanned, src.pages = set(), set(), []
     i = 0
     while i < len(queue) and len(src.pages) < max_pages:
         target = queue[i].split("#")[0]
         i += 1
-        if target in seen:
+        key = _url_key(target)
+        if key in tried:
             continue
-        seen.add(target)
+        tried.add(key)
         r = fetch(target)
         if r.error:
             src.notes.append("Could not fetch %s: %s" % (target, r.error))
             continue
+        final = (r.url or target).split("#")[0]
+        if not src.pages and _site_host(final) != host:
+            # The start URL redirected to another host (e.g. example.com -> example.co.uk): audit that site.
+            host = _site_host(final)
+            src.base_url = _origin(final)
+        final_key = _url_key(final)
+        if final_key in scanned or not _same_site(final, host):
+            continue  # a redirect to a page already scanned, or off the site
+        tried.add(final_key)
         ctype = r.headers.get("content-type", "")
         if r.status == 200 and ctype and "html" not in ctype.lower():
             continue
-        page = parse_page(target, r.body, r.status, r.headers)
+        page = parse_page(final, r.body, r.status, r.headers)
         page.is_home = (len(src.pages) == 0)
         src.pages.append(page)
+        scanned.add(final_key)
+        if pending_sitemap is not None:
+            listed = _sitemap_urls(pending_sitemap, host)
+            if listed:
+                queue += listed
+            else:
+                src.notes.append("sitemap.xml lists no URLs on %s; crawled links instead." % host)
+                sitemap_text = None
+            pending_sitemap = None
         if not sitemap_text and len(queue) < max_pages * 4:
             for href, _ in page.links:
-                absu = urllib.parse.urljoin(target, href).split("#")[0]
-                if absu.startswith(origin) and not re.search(r"\.(pdf|jpe?g|png|gif|webp|svg|zip|mp4|css|js)$", absu, re.I):
+                absu = urllib.parse.urljoin(final, href).split("#")[0]
+                if _same_site(absu, host) and not re.search(r"\.(pdf|jpe?g|png|gif|webp|svg|zip|mp4|css|js)$", absu, re.I):
                     queue.append(absu)
     if probe:
         src.probe = probe_bots(url)
