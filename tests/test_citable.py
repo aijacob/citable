@@ -108,6 +108,40 @@ class ParserTests(unittest.TestCase):
         p = citable.parse_page("/", "<script type='application/ld+json'>{bad json</script>")
         self.assertEqual(p.jsonld_errors, 1)
 
+    def test_self_closing_skip_tags_do_not_hide_content(self):
+        # A self-closing <svg/> has no end tag, so it must not swallow the rest of the page (#6).
+        body = "<p>%s</p>" % ("word " * 200)
+
+        def words(tag):
+            return len(citable.parse_page("/", "<div id=root>%s%s</div>" % (tag, body)).text.split())
+
+        self.assertEqual(words(""), 200)
+        for tag in ("<svg class='logo' />", "<iframe src=a />", "<script src=a.js />",
+                    "<script type='application/ld+json' />", "<svg><svg/></svg>"):
+            with self.subTest(tag=tag):
+                self.assertEqual(words(tag), 200)
+
+
+class CrawlerRegistryTests(unittest.TestCase):
+    def findings(self, token):
+        src = citable.Source()
+        src.robots = citable.Robots("User-agent: %s\nDisallow: /\n" % token)
+        return {f.id: f.detail for f in citable.run_rules(src)[0]}
+
+    def test_search_and_user_agents_raise_blocked_finding(self):
+        for token in ("Amzn-SearchBot", "Amzn-User", "Meta-WebIndexer", "MistralAI-Index"):
+            with self.subTest(token=token):
+                found = self.findings(token)
+                self.assertIn(token, found.get("ACC001", ""))
+                self.assertNotIn("ACC003", found)
+
+    def test_training_agents_are_info_only(self):
+        for token in ("Amazonbot", "MistralAI-Training"):
+            with self.subTest(token=token):
+                found = self.findings(token)
+                self.assertIn(token, found.get("ACC003", ""))
+                self.assertNotIn("ACC001", found)
+
 
 class FixtureTests(unittest.TestCase):
     @classmethod
