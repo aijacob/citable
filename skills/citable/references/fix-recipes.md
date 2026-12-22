@@ -18,6 +18,8 @@ User-agent: Applebot-Extended
 User-agent: Meta-ExternalAgent
 User-agent: CCBot
 User-agent: Bytespider
+User-agent: Amazonbot
+User-agent: MistralAI-Training
 Disallow: /
 
 Sitemap: https://example.com/sitemap.xml
