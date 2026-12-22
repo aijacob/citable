@@ -64,10 +64,16 @@ AI_BOTS = [
      "powers": "Perplexity fetching a page a user asked about"},
     {"token": "Applebot", "operator": "Apple", "purpose": "search",
      "powers": "Siri, Spotlight and Apple Intelligence answers"},
-    {"token": "Amazonbot", "operator": "Amazon", "purpose": "search",
-     "powers": "Alexa and Rufus answers"},
+    {"token": "Amzn-SearchBot", "operator": "Amazon", "purpose": "search",
+     "powers": "Search in Amazon products such as Alexa"},
+    {"token": "Amzn-User", "operator": "Amazon", "purpose": "user",
+     "powers": "Alexa fetching live information to answer a user's question"},
     {"token": "DuckAssistBot", "operator": "DuckDuckGo", "purpose": "search",
      "powers": "DuckAssist answers"},
+    {"token": "Meta-WebIndexer", "operator": "Meta", "purpose": "search",
+     "powers": "Meta AI search results and citations"},
+    {"token": "MistralAI-Index", "operator": "Mistral", "purpose": "search",
+     "powers": "Mistral search in Vibe"},
     {"token": "MistralAI-User", "operator": "Mistral", "purpose": "user",
      "powers": "Le Chat fetching a page a user asked about"},
     {"token": "Meta-ExternalFetcher", "operator": "Meta", "purpose": "user",
@@ -86,6 +92,10 @@ AI_BOTS = [
      "powers": "Common Crawl open dataset used by many models"},
     {"token": "Bytespider", "operator": "ByteDance", "purpose": "training",
      "powers": "ByteDance model training"},
+    {"token": "Amazonbot", "operator": "Amazon", "purpose": "training",
+     "powers": "Amazon products and services, including AI model training"},
+    {"token": "MistralAI-Training", "operator": "Mistral", "purpose": "training",
+     "powers": "Mistral model training"},
 ]
 
 # ---------------------------------------------------------------------------
@@ -553,7 +563,12 @@ class _Parser(HTMLParser):
             self.caps.append((tag, []))
 
     def handle_startendtag(self, tag, attrs):
+        depth = len(self.skip)
         self.handle_starttag(tag, attrs)
+        # No end tag will follow, so a self-closing <svg/>, <iframe/> or <script/> must not open a skip.
+        del self.skip[depth:]
+        if tag == "script":
+            self.jsonld_buf = None
         if tag in CAPTURE:
             self.handle_endtag(tag)
 
