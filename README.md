@@ -39,7 +39,7 @@ SEO tools check some of this for Google. citable checks it for **every AI answer
 
 | Category | Weight | Checks |
 |---|---:|---|
-| **Crawler access** | 30% | robots.txt per AI agent (20 agents, search vs user vs training, RFC 9309 group matching), JS-only shells, `noindex` / `nosnippet` / `X-Robots-Tag`, CDN/WAF differential blocking (`--probe-bots`), sitemap, canonicals, error pages, `llms.txt` |
+| **Crawler access** | 30% | robots.txt per AI agent (25 agents, search vs user vs training, RFC 9309 group matching), JS-only shells, `noindex` / `nosnippet` / `X-Robots-Tag`, CDN/WAF differential blocking (`--probe-bots`), sitemap, canonicals, error pages, `llms.txt` |
 | **Extractability** | 25% | answer-first opening paragraph, one H1, heading outline, question-shaped headings, walls of text, lists and tables, titles, descriptions, duplicates, `lang`, alt text |
 | **Entity & trust** | 25% | JSON-LD validity, Organization/Person entity with `sameAs`, Article author and dates, visible bylines, freshness, Open Graph |
 | **Citability** | 20% | brand named in the homepage opening, a liftable "X is a..." definition, hype density, concrete facts per 1,000 words, outbound source citations |
@@ -105,7 +105,7 @@ The full report lands in the job summary. Outputs: `score`, `grade`.
 
 **Before and after.** The same site, before and after applying the fixes citable wrote.
 
-<p align="center"><img src="docs/screenshots/before-after.png" alt="Before: 49/100 grade F with OAI-SearchBot and PerplexityBot blocked. After fixes: 100/100 grade A with all 13 AI answer crawlers allowed" width="100%"></p>
+<p align="center"><img src="docs/screenshots/before-after.png" alt="Before: 49/100 grade F with OAI-SearchBot and PerplexityBot blocked. After fixes: 100/100 grade A with all AI answer crawlers allowed" width="100%"></p>
 
 **In CI.** The GitHub Action writes the full report, including the per-agent crawler matrix, to the job summary and fails the build below your threshold.
 
