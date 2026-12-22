@@ -17,6 +17,20 @@ def ids(result):
     return {f["id"] for f in result["findings"]}
 
 
+class RobotsDirectiveTests(unittest.TestCase):
+    def test_whole_tokens_only(self):
+        # max-image-preview:none only limits image previews (#4).
+        self.assertEqual(citable.blocking_directives("index, follow, max-image-preview:none"), [])
+        self.assertEqual(citable.blocking_directives("max-snippet:-1, max-video-preview:-1"), [])
+        self.assertEqual(citable.blocking_directives("none"), ["none"])
+        self.assertEqual(citable.blocking_directives("noindex,follow"), ["noindex"])
+        self.assertEqual(citable.blocking_directives("max-snippet: 0"), ["max-snippet:0"])
+
+    def test_x_robots_tag_bot_prefix(self):
+        self.assertEqual(citable.blocking_directives("", "", "googlebot: noindex, nosnippet"), ["noindex", "nosnippet"])
+        self.assertEqual(citable.blocking_directives("", "", "googlebot: max-image-preview:none"), [])
+
+
 class RobotsTests(unittest.TestCase):
     def test_specific_group_overrides_star(self):
         r = citable.Robots("User-agent: *\nDisallow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n")
@@ -53,6 +67,15 @@ class RobotsTests(unittest.TestCase):
 
     def test_missing_robots_allows(self):
         self.assertTrue(citable.Robots(None).allowed("GPTBot"))
+
+    def test_other_records_do_not_split_groups(self):
+        # Crawl-delay between two user-agent lines must not start a new group (#3).
+        r = citable.Robots("User-agent: OAI-SearchBot\nCrawl-delay: 5\nUser-agent: PerplexityBot\nDisallow: /\n")
+        self.assertFalse(r.allowed("OAI-SearchBot"))
+        self.assertFalse(r.allowed("PerplexityBot"))
+        r2 = citable.Robots("User-agent: GPTBot\nCrawl-delay: 10\nDisallow: /\n\nUser-agent: *\nAllow: /\n")
+        self.assertFalse(r2.allowed("GPTBot"))
+        self.assertTrue(r2.allowed("ClaudeBot"))
 
     def test_sitemap_and_comments(self):
         r = citable.Robots("# hi\nUser-agent: * # all\nDisallow: /x # private\nSitemap: https://e.com/s.xml\n")
