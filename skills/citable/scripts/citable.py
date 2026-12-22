@@ -231,6 +231,8 @@ FACT_RE = re.compile(
 # ---------------------------------------------------------------------------
 class Robots:
     def __init__(self, text):
+        if text and text.startswith("\ufeff"):
+            text = text[1:]  # a UTF-8 byte order mark would hide the first User-agent line
         self.present = text is not None
         self.raw = text or ""
         self.groups = []  # list of (agents[list], rules[list of (allow, pattern)])
