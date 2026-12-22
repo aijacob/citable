@@ -260,8 +260,8 @@ class Robots:
                     rules.append((key == "allow", value))
             elif key == "sitemap":
                 self.sitemaps.append(value)
-            else:
-                last_agent = False
+            # Other records (Crawl-delay, Host, ...) are ignored without ending the
+            # user-agent run, so they never split a group (RFC 9309 section 2.2.4).
         if agents:
             self.groups.append((agents, rules))
 
@@ -285,6 +285,34 @@ class Robots:
                 if best is None or size > best[0] or (size == best[0] and allow):
                     best = (size, allow)
         return True if best is None else best[1]
+
+
+# Robots meta / X-Robots-Tag directives that stop indexing or snippet reuse.
+# Compared as whole comma-separated tokens: "max-image-preview:none" only limits
+# image previews, so a substring test for "none" was wrong.
+_ROBOTS_VALUE_DIRECTIVES = {"max-snippet", "max-image-preview", "max-video-preview", "unavailable_after"}
+
+
+def blocking_directives(*values):
+    bad = []
+    for value in values:
+        for tok in (value or "").lower().split(","):
+            tok = tok.replace(" ", "")
+            if not tok:
+                continue
+            name, _, rest = tok.partition(":")
+            if rest and name not in _ROBOTS_VALUE_DIRECTIVES:
+                tok = rest  # X-Robots-Tag "googlebot: noindex" style prefix
+                name, _, rest = tok.partition(":")
+            if name in ("noindex", "nosnippet", "none") and not rest:
+                hit = name
+            elif name == "max-snippet" and rest == "0":
+                hit = "max-snippet:0"
+            else:
+                continue
+            if hit not in bad:
+                bad.append(hit)
+    return bad
 
 
 _ROBOTS_CACHE = {}
@@ -953,9 +981,8 @@ def run_rules(src):
             buckets["ACC004"].append(loc)
             notes["ACC004"].append("%s: %d words of HTML text, %d scripts" % (loc, p.words, p.script_count))
         # robots meta / header
-        directives = (p.meta.get("robots", "") + "," + p.meta.get("googlebot", "") + "," +
-                      p.headers.get("x-robots-tag", "")).lower()
-        bad = [d for d in ("noindex", "nosnippet", "max-snippet:0", "none") if d in directives.replace(" ", "")]
+        bad = blocking_directives(p.meta.get("robots", ""), p.meta.get("googlebot", ""),
+                                  p.headers.get("x-robots-tag", ""))
         if bad:
             buckets["ACC005"].append(loc)
             notes["ACC005"].append("%s: %s" % (loc, ", ".join(bad)))
