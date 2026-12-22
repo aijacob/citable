@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fix: a `Crawl-delay` (or any other unknown record) between two `User-agent` lines no longer splits the group, so a block shared by both agents is no longer missed. (#3)
+- Fix: `max-image-preview:none` is no longer reported as a critical noindex. Robots meta and `X-Robots-Tag` directives are now compared as whole tokens, with an optional bot-name prefix. (#4)
+
 ## 1.0.2 (2026-12-11)
 
 - Fix: a live-site audit no longer scans the homepage twice. A start URL without a trailing slash, ending in `/index.html`, or reached through a redirect was counted as a separate page, which inflated the page count and raised a false STR008 (duplicate titles).
