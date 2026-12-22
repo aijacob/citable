@@ -46,11 +46,21 @@ runs:
         SCRIPT="${{ github.action_path }}/skills/citable/scripts/citable.py"
         ARGS=(audit "$CITABLE_TARGET" --max-pages "$CITABLE_MAX_PAGES")
         if [ -n "$CITABLE_BASE_URL" ]; then ARGS+=(--base-url "$CITABLE_BASE_URL"); fi
-        python "$SCRIPT" "${ARGS[@]}" --format md --out citable-report.md
+        rm -f citable-report.md citable-report.json
         python "$SCRIPT" "${ARGS[@]}" --format json --out citable-report.json
+        STATUS=$?
+        if [ ! -s citable-report.json ]; then
+          echo "::error title=citable::citable could not run (exit $STATUS), so nothing was audited. Check that target '$CITABLE_TARGET' is a folder with HTML files or a reachable URL."
+          exit 2
+        fi
+        python "$SCRIPT" "${ARGS[@]}" --format md --out citable-report.md
         cat citable-report.md >> "$GITHUB_STEP_SUMMARY"
         SCORE=$(python -c "import json;print(json.load(open('citable-report.json'))['summary']['score'])")
         GRADE=$(python -c "import json;print(json.load(open('citable-report.json'))['summary']['grade'])")
+        if ! [[ "$SCORE" =~ ^[0-9]+$ ]]; then
+          echo "::error title=citable::citable wrote a report without a score. See the log above."
+          exit 2
+        fi
         echo "score=$SCORE" >> "$GITHUB_OUTPUT"
         echo "grade=$GRADE" >> "$GITHUB_OUTPUT"
         echo "citable score: $SCORE/100 ($GRADE)"
