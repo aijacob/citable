@@ -28,7 +28,7 @@ citable implements RFC 9309: a crawler obeys only the group that names its token
 `User-agent: *` with `Disallow: /` and no agent-specific groups. Common on staging sites that went live with the staging robots.txt.
 
 ### ACC003 AI training crawlers are blocked (info)
-GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, CCBot, Meta-ExternalAgent, Bytespider. Blocking these stops future content being used for model training. It does not remove the site from AI search answers as long as search and user agents stay allowed. Google-Extended in particular does not affect Google Search or AI Overviews. Report it, never score it, never push the owner either way.
+GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, CCBot, Meta-ExternalAgent, Bytespider, Amazonbot, MistralAI-Training. Blocking these stops future content being used for model training. It does not remove the site from AI search answers as long as search and user agents stay allowed. Google-Extended in particular does not affect Google Search or AI Overviews. Report it, never score it, never push the owner either way.
 
 ### ACC004 Page is an empty JavaScript shell (critical, gate on the homepage or most pages)
 Fires when a page has under 60 words of text in the raw HTML and either an app root (`#root`, `#app`, `#__next`, `#__nuxt`) or 3+ scripts. Most AI crawlers fetch HTML and do not execute JavaScript, so a client-rendered single-page app looks blank to them. Downgraded to high when only a minority of pages are affected and the homepage is fine.
