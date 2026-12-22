@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix: a UTF-8 byte order mark at the start of robots.txt no longer hides the first `User-agent` group, so a block on that agent is reported. (#5)
+
 ## 1.0.2 (2026-12-11)
 
 - Fix: a live-site audit no longer scans the homepage twice. A start URL without a trailing slash, ending in `/index.html`, or reached through a redirect was counted as a separate page, which inflated the page count and raised a false STR008 (duplicate titles).
