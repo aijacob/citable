@@ -8,6 +8,6 @@
   },
   "homepage": "https://github.com/aijacob/citable",
   "repository": "https://github.com/aijacob/citable",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "keywords": ["geo", "aeo", "llm-seo", "ai-search", "seo", "llms-txt", "robots-txt", "schema-org", "audit"]
 }

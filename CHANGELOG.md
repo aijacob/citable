@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The license is now Apache 2.0 instead of MIT, with a NOTICE file that credits Athul Iyju Jacob. Versions already released stay under MIT.
 - Fix: a `Crawl-delay` (or any other unknown record) between two `User-agent` lines no longer splits the group, so a block shared by both agents is no longer missed. (#3)
 - Fix: `max-image-preview:none` is no longer reported as a critical noindex. Robots meta and `X-Robots-Tag` directives are now compared as whole tokens, with an optional bot-name prefix. (#4)
 - Fix: a UTF-8 byte order mark at the start of robots.txt no longer hides the first `User-agent` group, so a block on that agent is reported. (#5)

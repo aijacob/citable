@@ -1,7 +1,7 @@
 ---
 name: citable
 description: Audit and fix a website so AI answer engines (ChatGPT search, Perplexity, Claude, Gemini, Google AI Overviews, Microsoft Copilot) can crawl, understand and cite it. Use for GEO, AEO, LLM SEO or AI search visibility, "why doesn't ChatGPT mention us", llms.txt, AI crawlers in robots.txt, schema for AI, or checking a URL, built site folder or repo before launch.
-license: MIT
+license: Apache-2.0
 metadata:
   author: Athul Iyju Jacob
   version: 1.0.2
