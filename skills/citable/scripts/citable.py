@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # citable: GEO audit for AI answer engines.
-# MIT License. Copyright (c) 2026 Athul Iyju Jacob. https://github.com/aijacob/citable
+# Apache License 2.0. Copyright (c) 2026 Athul Iyju Jacob. https://github.com/aijacob/citable
 """
 citable checks whether AI answer engines (ChatGPT search, Perplexity, Claude,
 Gemini, Google AI Overviews, Microsoft Copilot) can crawl, understand and cite
